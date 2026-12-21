@@ -184,10 +184,10 @@ dialog form { padding: 18px; display: grid; gap: 12px; }
 <p style="margin:0"><a class="bm" id="bmLink" href="#">学びログに保存</a></p>
 <ol>
 <li>noteやWebページで、残したい部分を選択します（選択しなければページの説明文が入ります）。</li>
-<li>ブックマークの「学びログに保存」を押すと、新しいタブで入力画面が開きます。</li>
+<li>ブックマークの「学びログに保存」を押すと、入力画面が開きます（戻るボタンで元のページに戻れます）。</li>
 <li>カテゴリやタグを確かめて「保存」を押します。</li>
 </ol>
-<p style="margin:0;color:var(--muted);font-size:.85rem">ドラッグできない場合は、何かのページをブックマークしてから、そのURL欄に下のコードを貼り付けてください。</p>
+<p style="margin:0;color:var(--muted);font-size:.85rem">iPhoneやドラッグできない場合：「コードをコピー」を押し、何かのページをブックマークに追加してから、そのブックマークを編集してアドレス欄をコードに置き換えます。使うときは、noteなどのページを開いた状態でブックマーク一覧から選んでください（アドレス欄に貼り付けたり、空白のタブで押したりすると実行できません）。</p>
 <div class="row"><button type="button" id="bmCopy">コードをコピー</button><span class="msg ok" id="bmMsg"></span></div>
 <div class="row" style="justify-content:flex-end"><button class="primary" value="close">閉じる</button></div>
 </form>
@@ -395,7 +395,7 @@ const title = (p.get("title") || "").trim().slice(0, 200) || (text.split("\n")[0
 openEditor(null, { fTitle: title, fContent: text, fUrl: url, fCat: cat });
 }
 const appUrl = location.href.split("#")[0];
-const bookmarklet = "javascript:(()=>{const d=document,m=d.querySelector('meta[property=\"og:description\"],meta[name=description]'),s=String(getSelection()).trim()||(m?m.content:''),p=new URLSearchParams({save:1,title:d.title,url:location.href,text:s.slice(0,8000)});window.open(" + JSON.stringify(appUrl) + "+'#'+p,'_blank')})()";
+const bookmarklet = "javascript:(()=>{const d=document,m=d.querySelector('meta[property=\"og:description\"],meta[name=description]'),s=String(getSelection()).trim()||(m?m.content:''),p=new URLSearchParams({save:1,title:d.title,url:location.href,text:s.slice(0,8000)});location.href=" + JSON.stringify(appUrl) + "+'#'+p})()";
 $("bmLink").href = bookmarklet;
 $("bmLink").addEventListener("click", (ev) => { ev.preventDefault(); $("bmMsg").textContent = "クリックではなく、ブックマークバーへドラッグしてください。"; });
 $("bmBtn").addEventListener("click", () => { $("bmMsg").textContent = ""; $("bmHelp").showModal(); });
