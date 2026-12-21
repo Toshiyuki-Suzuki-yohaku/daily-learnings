@@ -82,6 +82,8 @@ label { display: grid; gap: 4px; font-size: .8rem; color: var(--muted); }
 .empty { text-align: center; color: var(--muted); padding: 48px 12px; }
 .msg { font-size: .85rem; color: var(--danger); min-height: 1.2em; }
 .msg.ok { color: var(--accent); }
+.bm { display: inline-block; padding: 8px 14px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; cursor: grab; }
+#bmHelp ol { margin: 0; padding-left: 1.2em; line-height: 1.7; }
 dialog { border: none; border-radius: 14px; padding: 0; width: min(620px, calc(100vw - 24px)); background: var(--surface); color: var(--fg); }
 dialog::backdrop { background: rgba(0,0,0,.4); }
 dialog form { padding: 18px; display: grid; gap: 12px; }
@@ -132,6 +134,7 @@ dialog form { padding: 18px; display: grid; gap: 12px; }
 <h1>学びログ<small>DAILY LEARNINGS</small></h1>
 <div class="row">
 <button id="deckBtn" type="button" hidden>暗記カード</button>
+<button id="bmBtn" type="button" title="Webページから保存するボタンを設定">保存ボタン</button>
 <button class="primary" id="newBtn" type="button">＋ 記録する</button>
 <button class="ghost" id="logoutBtn" type="button" title="ログアウト">ログアウト</button>
 </div>
@@ -174,6 +177,22 @@ dialog form { padding: 18px; display: grid; gap: 12px; }
 </form>
 </dialog>
 
+<dialog id="bmHelp">
+<form method="dialog">
+<h2 style="margin:0;font:700 1.1rem var(--display)">Webページから保存するボタン</h2>
+<p style="margin:0">下のボタンをブラウザのブックマークバーへドラッグしてください。</p>
+<p style="margin:0"><a class="bm" id="bmLink" href="#">学びログに保存</a></p>
+<ol>
+<li>noteやWebページで、残したい部分を選択します（選択しなければページの説明文が入ります）。</li>
+<li>ブックマークの「学びログに保存」を押すと、新しいタブで入力画面が開きます。</li>
+<li>カテゴリやタグを確かめて「保存」を押します。</li>
+</ol>
+<p style="margin:0;color:var(--muted);font-size:.85rem">ドラッグできない場合は、何かのページをブックマークしてから、そのURL欄に下のコードを貼り付けてください。</p>
+<div class="row"><button type="button" id="bmCopy">コードをコピー</button><span class="msg ok" id="bmMsg"></span></div>
+<div class="row" style="justify-content:flex-end"><button class="primary" value="close">閉じる</button></div>
+</form>
+</dialog>
+
 </div>
 <script>
 const SUPABASE_URL = "https://xmlidgmmjweqboprxjlg.supabase.co";
@@ -211,7 +230,7 @@ async function route() {
 const { data } = await sb.auth.getSession();
 const signedIn = !!data.session;
 $("authView").hidden = signedIn; $("appView").hidden = !signedIn;
-if (signedIn) load();
+if (signedIn) { await load(); takeShared(); }
 }
 sb.auth.onAuthStateChange((evt) => { if (evt === "SIGNED_IN" || evt === "SIGNED_OUT") route(); });
 
@@ -346,7 +365,7 @@ const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[ev.key]; i
 ev.preventDefault();
 setPriority(t.closest("[data-id]").dataset.id, Math.min(5, Math.max(1, Number(t.getAttribute("aria-valuenow")) + d)));
 });
-function openEditor(e) {
+function openEditor(e, pre = {}) {
 editingId = e?.id ?? null;
 $("editorTitle").textContent = e ? "記録を編集" : "今日の学び";
 $("fDate").value = e?.learned_on ?? todayJST();
@@ -356,11 +375,34 @@ $("fContent").value = e?.content ?? "";
 $("fTags").value = (e?.tags ?? []).join(" ");
 $("fUrl").value = e?.source_url ?? "";
 $("fFav").checked = !!e?.is_favorite;
+for (const [k, v] of Object.entries(pre)) if (v) $(k).value = v;
 $("formMsg").textContent = "";
 $("editor").showModal();
 if (!e) $("fTitle").focus();
 }
 $("newBtn").addEventListener("click", () => openEditor(null));
+
+// ブックマークレットから #save=1&title=…&url=…&text=… 付きで開かれたら、入力画面を埋めて開く
+// （ハッシュはサーバーに送られないので、長い文章でも URL の長さ制限にかかりにくい）
+function takeShared() {
+const p = new URLSearchParams(location.hash.slice(1));
+if (!p.has("save")) return;
+history.replaceState(null, "", location.pathname + location.search); // 再読み込みで二重に開かないよう消す
+const url = p.get("url") || "", text = (p.get("text") || "").trim();
+let host = ""; try { host = new URL(url).hostname; } catch {}
+const cat = /(^|\.)note\.com$/.test(host) ? "note" : host === "notebooklm.google.com" ? "NotebookLM" : "";
+const title = (p.get("title") || "").trim().slice(0, 200) || (text.split("\n")[0] || "").slice(0, 60);
+openEditor(null, { fTitle: title, fContent: text, fUrl: url, fCat: cat });
+}
+const appUrl = location.href.split("#")[0];
+const bookmarklet = "javascript:(()=>{const d=document,m=d.querySelector('meta[property=\"og:description\"],meta[name=description]'),s=String(getSelection()).trim()||(m?m.content:''),p=new URLSearchParams({save:1,title:d.title,url:location.href,text:s.slice(0,8000)});window.open(" + JSON.stringify(appUrl) + "+'#'+p,'_blank')})()";
+$("bmLink").href = bookmarklet;
+$("bmLink").addEventListener("click", (ev) => { ev.preventDefault(); $("bmMsg").textContent = "クリックではなく、ブックマークバーへドラッグしてください。"; });
+$("bmBtn").addEventListener("click", () => { $("bmMsg").textContent = ""; $("bmHelp").showModal(); });
+$("bmCopy").addEventListener("click", async () => {
+try { await navigator.clipboard.writeText(bookmarklet); $("bmMsg").textContent = "コピーしました。"; }
+catch { $("bmMsg").textContent = "コピーできませんでした。"; }
+});
 $("cancelBtn").addEventListener("click", () => $("editor").close());
 
 $("entryForm").addEventListener("submit", async (ev) => {
