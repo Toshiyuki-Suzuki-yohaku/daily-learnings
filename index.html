@@ -189,6 +189,15 @@ dialog form { padding: 18px; display: grid; gap: 12px; }
 </ol>
 <p style="margin:0;color:var(--muted);font-size:.85rem">iPhoneやドラッグできない場合：「コードをコピー」を押し、何かのページをブックマークに追加してから、そのブックマークを編集してアドレス欄をコードに置き換えます。使うときは、noteなどのページを開いた状態でブックマーク一覧から選んでください（アドレス欄に貼り付けたり、空白のタブで押したりすると実行できません）。</p>
 <div class="row"><button type="button" id="bmCopy">コードをコピー</button><span class="msg ok" id="bmMsg"></span></div>
+<h2 style="margin:8px 0 0;font:700 1.1rem var(--display)">iPhoneの共有メニューから保存</h2>
+<p style="margin:0">「ショートカット」アプリで、次の3つのアクションを並べたショートカットを作ります。</p>
+<ol>
+<li>右上の「i」（詳細）で「共有シートに表示」をオンにし、受け取る種類を「URL」「テキスト」「Safari Webページ」にします。</li>
+<li>アクション「URLエンコード」を追加し、対象を「ショートカットの入力」にします。</li>
+<li>アクション「URLを開く」を追加し、下の「URLをコピー」で写したものを貼り付け、その末尾に変数「URLエンコードされたテキスト」をつなげます。</li>
+</ol>
+<p style="margin:0;color:var(--muted);font-size:.85rem">名前を「学びログに保存」にしておくと、noteやSafariの共有メニューに出てきます。文章を選択してから共有すると、その文章が内容に入ります。</p>
+<div class="row"><button type="button" id="scCopy">URLをコピー</button><span class="msg ok" id="scMsg"></span></div>
 <div class="row" style="justify-content:flex-end"><button class="primary" value="close">閉じる</button></div>
 </form>
 </dialog>
@@ -388,7 +397,9 @@ function takeShared() {
 const p = new URLSearchParams(location.hash.slice(1));
 if (!p.has("save")) return;
 history.replaceState(null, "", location.pathname + location.search); // 再読み込みで二重に開かないよう消す
-const url = p.get("url") || "", text = (p.get("text") || "").trim();
+let url = p.get("url") || "", text = (p.get("text") || "").trim();
+// iPhoneのショートカットからは、共有された内容がまとめて text に入る。最初のURLを参考URLに分ける
+if (!url) { const m = text.match(/https?:\/\/[^\s"'<>）」]+/); if (m) { url = m[0]; text = text.replace(m[0], "").trim(); } }
 let host = ""; try { host = new URL(url).hostname; } catch {}
 const cat = /(^|\.)note\.com$/.test(host) ? "note" : host === "notebooklm.google.com" ? "NotebookLM" : "";
 const title = (p.get("title") || "").trim().slice(0, 200) || (text.split("\n")[0] || "").slice(0, 60);
@@ -398,7 +409,11 @@ const appUrl = location.href.split("#")[0];
 const bookmarklet = "javascript:(()=>{const d=document,m=d.querySelector('meta[property=\"og:description\"],meta[name=description]'),s=String(getSelection()).trim()||(m?m.content:''),p=new URLSearchParams({save:1,title:d.title,url:location.href,text:s.slice(0,8000)});location.href=" + JSON.stringify(appUrl) + "+'#'+p})()";
 $("bmLink").href = bookmarklet;
 $("bmLink").addEventListener("click", (ev) => { ev.preventDefault(); $("bmMsg").textContent = "クリックではなく、ブックマークバーへドラッグしてください。"; });
-$("bmBtn").addEventListener("click", () => { $("bmMsg").textContent = ""; $("bmHelp").showModal(); });
+$("bmBtn").addEventListener("click", () => { $("bmMsg").textContent = ""; $("scMsg").textContent = ""; $("bmHelp").showModal(); });
+$("scCopy").addEventListener("click", async () => {
+try { await navigator.clipboard.writeText(appUrl + "#save=1&text="); $("scMsg").textContent = "コピーしました。"; }
+catch { $("scMsg").textContent = "コピーできませんでした。"; }
+});
 $("bmCopy").addEventListener("click", async () => {
 try { await navigator.clipboard.writeText(bookmarklet); $("bmMsg").textContent = "コピーしました。"; }
 catch { $("bmMsg").textContent = "コピーできませんでした。"; }
