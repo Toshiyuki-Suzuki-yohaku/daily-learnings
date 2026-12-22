@@ -59,8 +59,22 @@ label { display: grid; gap: 4px; font-size: .8rem; color: var(--muted); }
 .entry { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; margin-bottom: 8px; min-width: 0; }
 .entry .head { display: flex; gap: 8px; align-items: flex-start; }
 .entry h3 { margin: 0; font-size: 1rem; line-height: 1.5; flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.entry .body { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--fg); }
-.entry .body.clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.entry .body { overflow-wrap: anywhere; color: var(--fg); line-height: 1.7; cursor: pointer; }
+.entry .body.clamp { max-height: 7.2em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+.md > :first-child { margin-top: 0; } .md > :last-child { margin-bottom: 0; }
+.md p, .md ul, .md ol, .md pre, .md blockquote, .md table { margin: 0 0 .6em; }
+.md h1, .md h2, .md h3, .md h4 { font-size: 1rem; margin: .9em 0 .4em; line-height: 1.5; }
+.md h1, .md h2 { font-size: 1.05rem; border-bottom: 1px solid var(--line); padding-bottom: .2em; }
+.md ul, .md ol { padding-left: 1.4em; }
+.md li > ul, .md li > ol { margin: .2em 0; }
+.md hr { border: none; border-top: 1px solid var(--line); margin: .8em 0; }
+.md blockquote { border-left: 3px solid var(--line); padding-left: .8em; color: var(--muted); }
+.md code { background: var(--accent-soft); border-radius: 4px; padding: 0 4px; font-size: .9em; }
+.md pre { background: var(--accent-soft); border-radius: 8px; padding: 8px 10px; overflow-x: auto; }
+.md pre code { background: none; padding: 0; }
+.md table { border-collapse: collapse; display: block; overflow-x: auto; }
+.md th, .md td { border: 1px solid var(--line); padding: 4px 8px; }
+.md img { max-width: 100%; }
 .meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: .78rem; color: var(--muted); }
 .cat { background: var(--accent-soft); color: var(--accent); border-radius: 4px; padding: 1px 8px; font-weight: 500; }
 .tag { color: var(--accent); }
@@ -111,6 +125,8 @@ dialog form { padding: 18px; display: grid; gap: 12px; }
 #deck .nav button:disabled { opacity: .35; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -232,6 +248,14 @@ if (n === prev) return;
 const { error } = await sb.from("learnings").update({ priority: n }).eq("id", id).select("id").single();
 if (error) { if (entry.priority === n) { entry.priority = prev; paintStars(id, prev); } alert("優先順位を保存できませんでした: " + error.message); }
 }
+// 内容をMarkdownとして表示する（改行はそのまま改行に）。HTMLは無害化してから入れる
+function md(text) {
+if (!window.marked || !window.DOMPurify) return `<p style="white-space:pre-wrap">${linkify(text)}</p>`;
+const html = DOMPurify.sanitize(marked.parse(text, { gfm: true, breaks: true }), { FORBID_TAGS: ["style", "form", "input", "button"] });
+const t = document.createElement("template"); t.innerHTML = html;
+t.content.querySelectorAll("a").forEach((a) => { a.target = "_blank"; a.rel = "noopener"; });
+return t.innerHTML;
+}
 const WD = ["日", "月", "火", "水", "木", "金", "土"];
 const fmtDay = (d) => { const t = new Date(d + "T00:00:00"); return `${t.getMonth() + 1}月${t.getDate()}日（${WD[t.getDay()]}）`; };
 
@@ -306,7 +330,7 @@ ${items.map((e) => `
 <button type="button" class="trash" data-act="del" aria-label="削除" title="削除">${TRASH}</button>
 </div>
 ${stars(e.priority ?? 5)}
-${e.content ? `<div class="body clamp" data-toggle>${linkify(e.content)}</div>` : ""}
+${e.content ? `<div class="body md clamp" data-toggle>${md(e.content)}</div>` : ""}
 <div class="meta"><span class="date">登録日 ${e.learned_on.replaceAll("-", "/")}</span><span class="cat">${esc(e.category)}</span>${e.tags.map((t) => `<span class="tag">#${esc(t)}</span>`).join("")}
 ${e.source_url ? `<a href="${esc(e.source_url)}" target="_blank" rel="noopener">参考リンク</a>` : ""}</div>
 <div class="actions">
