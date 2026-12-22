@@ -258,6 +258,23 @@ if (n === prev) return;
 const { error } = await sb.from("learnings").update({ priority: n }).eq("id", id).select("id").single();
 if (error) { if (entry.priority === n) { entry.priority = prev; paintStars(id, prev); } alert("優先順位を保存できませんでした: " + error.message); }
 }
+function chapterOf(e) {
+const find = (t) => {
+t = (t || "").replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+const m = t.match(/第\s*(\d+|[一二三四五六七八九十]+)\s*章/);
+if (m) return /\d/.test(m[1]) ? Number(m[1]) : kanjiNum(m[1]);
+if (/序章/.test(t)) return 0;
+if (/終章/.test(t)) return 9999;
+return null;
+};
+return find(e.title) ?? find((e.content || "").slice(0, 300));
+}
+function kanjiNum(k) {
+const d = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+if (!k.includes("十")) return d[k] ?? null;
+const [a, b] = k.split("十");
+return (a ? d[a] : 1) * 10 + (b ? d[b] : 0);
+}
 // 内容をMarkdownとして表示する（改行はそのまま改行に）。HTMLは無害化してから入れる
 function md(text) {
 if (!window.marked || !window.DOMPurify) return `<p style="white-space:pre-wrap">${linkify(text)}</p>`;
@@ -331,6 +348,8 @@ return;
 }
 const groups = {};
 shown.forEach((e) => (groups[e.learned_on] ||= []).push(e));
+// 同じ日の中では「第N章」の番号順に並べる（タイトルになければ内容の最初の「第N章」を使う。序章は先頭、終章は末尾）
+Object.values(groups).forEach((g) => { if (g.some((e) => chapterOf(e) !== null)) g.sort((a, b) => (chapterOf(a) ?? -1) - (chapterOf(b) ?? -1)); });
 $("list").innerHTML = Object.entries(groups).map(([d, items]) => `
 <section class="day"><h2>${fmtDay(d)}<span>${d} · ${items.length}件</span></h2>
 ${items.map((e) => `
