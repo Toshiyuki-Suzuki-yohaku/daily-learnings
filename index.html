@@ -183,7 +183,7 @@ dialog form { padding: 18px; display: grid; gap: 12px; }
 <p style="margin:0">下のボタンをブラウザのブックマークバーへドラッグしてください。</p>
 <p style="margin:0"><a class="bm" id="bmLink" href="#">学びログに保存</a></p>
 <ol>
-<li>noteやWebページで、残したい部分を選択します（選択しなければページの説明文が入ります）。</li>
+<li>noteやWebページで、残したい部分を選択します（選択しなければ本文全体が入ります）。</li>
 <li>ブックマークの「学びログに保存」を押すと、入力画面が開きます（戻るボタンで元のページに戻れます）。</li>
 <li>カテゴリやタグを確かめて「保存」を押します。</li>
 </ol>
@@ -384,6 +384,7 @@ $("fContent").value = e?.content ?? "";
 $("fTags").value = (e?.tags ?? []).join(" ");
 $("fUrl").value = e?.source_url ?? "";
 $("fFav").checked = !!e?.is_favorite;
+$("fContent").style.height = "";
 for (const [k, v] of Object.entries(pre)) if (v) $(k).value = v;
 $("formMsg").textContent = "";
 $("editor").showModal();
@@ -408,15 +409,17 @@ const title = (p.get("title") || "").trim().slice(0, 200) || (text.split("\n")[0
 const lines = text.split("\n");
 if (fromText && !p.get("title") && lines.length > 1 && lines[0].trim() === title) text = lines.slice(1).join("\n").trim(); // 1行目はタイトルに回したので本文から外す
 openEditor(null, { fTitle: title, fContent: text, fUrl: url, fCat: cat });
+$("fContent").style.height = text.length > 200 ? "50vh" : ""; // 長い本文は広げて見せる
 if (!title && !text && !url) $("formMsg").textContent = "ショートカットから内容が届きませんでした。「URLを開く」の末尾に「URLエンコード済みのテキスト」がつながっているか確かめてください。";
 }
 const appUrl = location.href.split("#")[0];
-const bookmarklet = "javascript:(()=>{const d=document,m=d.querySelector('meta[property=\"og:description\"],meta[name=description]'),s=String(getSelection()).trim()||(m?m.content:''),p=new URLSearchParams({save:1,title:d.title,url:location.href,text:s.slice(0,8000)});location.href=" + JSON.stringify(appUrl) + "+'#'+p})()";
+const bookmarklet = "javascript:(()=>{const d=document,m=d.querySelector('meta[property=\"og:description\"],meta[name=description]'),c=[...d.querySelectorAll('article,main,[itemprop=articleBody],.entry-content,.entry-body,.post-content,.article-body')].map(e=>e.innerText.trim()).sort((x,y)=>y.length-x.length)[0]||'',s=String(getSelection()).trim()||(c.length<200?d.body.innerText.trim():c)||(m?m.content:''),p=new URLSearchParams({save:1,title:d.title,url:location.href,text:s.slice(0,8000)});location.href=" + JSON.stringify(appUrl) + "+'#'+p})()";
 $("bmLink").href = bookmarklet;
 const shortcutJs = `var s = String(getSelection()).trim();
-var a = document.querySelector('article');
+var c = [...document.querySelectorAll('article, main, [itemprop="articleBody"], .entry-content, .entry-body, .post-content, .article-body')].map(function (e) { return e.innerText.trim(); }).sort(function (x, y) { return y.length - x.length; })[0] || '';
+if (c.length < 200) c = document.body.innerText.trim();
 var m = document.querySelector('meta[property="og:description"],meta[name=description]');
-var body = s || (a ? a.innerText.trim() : '') || (m ? m.content : '');
+var body = s || c || (m ? m.content : '');
 var t = document.title + '\\n' + location.href + '\\n' + body.slice(0, 8000);
 completion(${JSON.stringify(appUrl + "#save=1&text=").replaceAll('"', "'")} + encodeURIComponent(t));`;
 $("bmLink").addEventListener("click", (ev) => { ev.preventDefault(); $("bmMsg").textContent = "クリックではなく、ブックマークバーへドラッグしてください。"; });
