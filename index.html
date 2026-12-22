@@ -400,12 +400,13 @@ if (!p.has("save")) return;
 history.replaceState(null, "", location.pathname); // 再読み込みで二重に開かないよう消す
 let url = p.get("url") || "", text = (p.get("text") || "").trim();
 // iPhoneのショートカットからは、共有された内容がまとめて text に入る。最初のURLを参考URLに分ける
-if (!url) { const m = text.match(/https?:\/\/[^\s"'<>）」]+/); if (m) { url = m[0]; text = text.replace(m[0], "").trim(); } }
+let fromText = false;
+if (!url) { const m = text.match(/https?:\/\/[^\s"'<>）」]+/); if (m) { url = m[0]; text = text.replace(m[0], "").trim(); fromText = true; } }
 let host = ""; try { host = new URL(url).hostname; } catch {}
 const cat = /(^|\.)note\.com$/.test(host) ? "note" : host === "notebooklm.google.com" ? "NotebookLM" : "";
 const title = (p.get("title") || "").trim().slice(0, 200) || (text.split("\n")[0] || "").slice(0, 60);
 const lines = text.split("\n");
-if (!p.get("title") && lines.length > 1 && lines[0].trim() === title) text = lines.slice(1).join("\n").trim(); // 1行目はタイトルに回したので本文から外す
+if (fromText && !p.get("title") && lines.length > 1 && lines[0].trim() === title) text = lines.slice(1).join("\n").trim(); // 1行目はタイトルに回したので本文から外す
 openEditor(null, { fTitle: title, fContent: text, fUrl: url, fCat: cat });
 if (!title && !text && !url) $("formMsg").textContent = "ショートカットから内容が届きませんでした。「URLを開く」の末尾に「URLエンコード済みのテキスト」がつながっているか確かめてください。";
 }
