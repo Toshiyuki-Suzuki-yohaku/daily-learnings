@@ -413,14 +413,14 @@ $("fContent").style.height = text.length > 200 ? "50vh" : ""; // 長い本文は
 if (!title && !text && !url) $("formMsg").textContent = "ショートカットから内容が届きませんでした。「URLを開く」の末尾に「URLエンコード済みのテキスト」がつながっているか確かめてください。";
 }
 const appUrl = location.href.split("#")[0];
-const bookmarklet = "javascript:(()=>{const d=document,m=d.querySelector('meta[property=\"og:description\"],meta[name=description]'),c=[...d.querySelectorAll('article,main,[itemprop=articleBody],.entry-content,.entry-body,.post-content,.article-body')].map(e=>e.innerText.trim()).sort((x,y)=>y.length-x.length)[0]||'',s=String(getSelection()).trim()||(c.length<200?d.body.innerText.trim():c)||(m?m.content:''),p=new URLSearchParams({save:1,title:d.title,url:location.href,text:s.slice(0,8000)});location.href=" + JSON.stringify(appUrl) + "+'#'+p})()";
+const bookmarklet = "javascript:(()=>{const d=document,m=d.querySelector('meta[property=\"og:description\"],meta[name=description]'),c=[...d.querySelectorAll('article,main,[itemprop=articleBody],.entry-content,.entry-body,.post-content,.article-body')].map(e=>e.innerText.trim()).sort((x,y)=>y.length-x.length)[0]||'',s=String(getSelection()).trim()||(c.length<200?d.body.innerText.trim():c)||(m?m.content:''),p=new URLSearchParams({save:1,title:d.title,url:location.href,text:Array.from(s).slice(0,8000).join('')});location.href=" + JSON.stringify(appUrl) + "+'#'+p})()";
 $("bmLink").href = bookmarklet;
 const shortcutJs = `var s = String(getSelection()).trim();
 var c = [...document.querySelectorAll('article, main, [itemprop="articleBody"], .entry-content, .entry-body, .post-content, .article-body')].map(function (e) { return e.innerText.trim(); }).sort(function (x, y) { return y.length - x.length; })[0] || '';
 if (c.length < 200) c = document.body.innerText.trim();
 var m = document.querySelector('meta[property="og:description"],meta[name=description]');
 var body = s || c || (m ? m.content : '');
-var t = document.title + '\\n' + location.href + '\\n' + body.slice(0, 8000);
+var t = document.title + '\\n' + location.href + '\\n' + Array.from(body).slice(0, 3000).join('');
 completion(${JSON.stringify(appUrl + "#save=1&text=").replaceAll('"', "'")} + encodeURIComponent(t));`;
 $("bmLink").addEventListener("click", (ev) => { ev.preventDefault(); $("bmMsg").textContent = "クリックではなく、ブックマークバーへドラッグしてください。"; });
 $("bmBtn").addEventListener("click", () => { $("bmMsg").textContent = ""; $("scMsg").textContent = ""; $("bmHelp").showModal(); });
