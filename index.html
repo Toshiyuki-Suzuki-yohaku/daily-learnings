@@ -176,6 +176,7 @@ dialog form { padding: 18px; display: grid; gap: 12px; }
 
 <div id="deck" hidden role="dialog" aria-label="暗記カード">
 <div class="bar"><button class="ghost" id="deckClose" type="button">← 一覧へ</button><span class="row" style="flex-wrap:nowrap"><select id="deckSel" aria-label="番号を選んで移動"></select><span class="count" id="deckCount"></span></span></div>
+<div class="bar" id="deckSort" role="group" aria-label="並び順" style="justify-content:flex-start;gap:6px"></div>
 <div id="deckCard"></div>
 <div class="nav"><button type="button" id="deckPrev">← 前</button><button type="button" class="primary" id="deckAll"></button><button type="button" id="deckNext">次 →</button></div>
 </div>
@@ -333,14 +334,26 @@ if (error) { $("list").innerHTML = `<p class="empty">読み込めませんでし
 entries = data; render();
 }
 
+// 並び順ボタン（一覧と暗記カードで共用）。選択中のボタンに色と矢印を付ける
+function paintSort(id, sorts, key, dir) {
+$(id).innerHTML = Object.entries(sorts).map(([k, { label, dirs }]) => {
+const on = k === key, [, arrow, name] = dirs.find(([d]) => d === dir) ?? dirs[0];
+return `<button type="button" class="chip" data-sort="${k}" aria-pressed="${on}" aria-label="${on ? `${label}（${name}）` : label}">${on ? `${label} ${arrow}` : label}</button>`;
+}).join("");
+}
+// 押したボタンの並び順を返す。選択中のものをもう一度押したら次の向きにする
+function nextSort(ev, sorts, key, dir) {
+const k = ev.target.closest("[data-sort]")?.dataset.sort; if (!k) return null;
+const { dirs } = sorts[k], i = k === key ? dirs.findIndex(([d]) => d === dir) + 1 : 0;
+return [k, dirs[i % dirs.length][0]];
+}
+function sortByTitle(items, dir) {
+const sign = dir === "asc" ? 1 : -1;
+return [...items].sort((a, b) => sign * byTitle.compare(titleKey(a), titleKey(b)));
+}
+
 function render() {
-Object.entries(SORTS).forEach(([k, { label, dirs }]) => {
-const b = $("sortBtns").querySelector(`[data-sort="${k}"]`), on = k === sortKey;
-const [, arrow, name] = dirs.find(([d]) => d === sortDir);
-b.textContent = on ? `${label} ${arrow}` : label;
-b.setAttribute("aria-pressed", on);
-b.setAttribute("aria-label", on ? `${label}（${name}）` : label);
-});
+paintSort("sortBtns", SORTS, sortKey, sortDir);
 $("deckBtn").hidden = !entries.some((e) => e.category === "Friends Cafe");
 const cats = ["すべて", ...new Set(entries.map((e) => e.category))];
 if (!cats.includes(activeCat)) activeCat = "すべて";
@@ -375,9 +388,7 @@ shown.forEach((e) => (groups[e.learned_on] ||= []).push(e));
 Object.values(groups).forEach((g) => { if (g.some((e) => chapterOf(e) !== null)) g.sort((a, b) => (chapterOf(a) ?? -1) - (chapterOf(b) ?? -1)); });
 let sections = Object.entries(groups).map(([d, items]) => ({ head: fmtDay(d), sub: d + " · ", items }));
 if (sortKey === "title") { // 日付をまたいでタイトルだけで並べる。同じタイトルは新しい順
-const sign = sortDir === "asc" ? 1 : -1;
-const items = [...shown].sort((a, b) => sign * byTitle.compare(titleKey(a), titleKey(b)));
-sections = [{ head: "タイトル順", sub: "", items }];
+sections = [{ head: "タイトル順", sub: "", items: sortByTitle(shown, sortDir) }];
 }
 $("list").innerHTML = sections.map(({ head, sub, items }) => `
 <section class="day"><h2>${head}<span>${sub}${items.length}件</span></h2>
@@ -403,12 +414,11 @@ function ymd(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 
 $("search").addEventListener("input", render);
 $("favFilter").addEventListener("click", () => { favOnly = !favOnly; $("favFilter").setAttribute("aria-pressed", favOnly); render(); });
-$("sortBtns").innerHTML = Object.keys(SORTS).map((k) => `<button type="button" class="chip" data-sort="${k}"></button>`).join("");
 $("sortBtns").addEventListener("click", (e) => {
-const k = e.target.closest("[data-sort]")?.dataset.sort; if (!k) return;
-sortDir = k === sortKey ? (sortDir === "asc" ? "desc" : "asc") : SORTS[k].dirs[0][0];
-sortKey = k;
-localStorage.setItem("sortBy", `${sortKey}-${sortDir}`); render();
+const next = nextSort(e, SORTS, sortKey, sortDir); if (!next) return;
+[sortKey, sortDir] = next;
+localStorage.setItem("sortBy", next.join("-")); render();
+$("sortBtns").querySelector(`[data-sort="${sortKey}"]`).focus();
 });
 $("catChips").addEventListener("click", (e) => { const b = e.target.closest("[data-cat]"); if (b) { activeCat = b.dataset.cat; render(); } });
 
@@ -584,10 +594,24 @@ function setLine(b, on) { b.classList.toggle("on", on); b.querySelector("span").
 function syncAll() { $("deckAll").textContent = $("deckCard").querySelector(".line:not(.on)") ? "訳を全部見る" : "訳を隠す"; }
 function move(d) { const p = deckPos + d; if (p < 0 || p >= deckIds.length) return; deckPos = p; paintDeck(); }
 function closeDeck() { $("deck").hidden = true; document.body.style.overflow = ""; render(); }
-$("deckBtn").addEventListener("click", () => {
-deckIds = entries.filter((e) => e.category === "Friends Cafe")
-.sort((a, b) => (b.priority ?? 5) - (a.priority ?? 5) || noOf(a) - noOf(b)).map((e) => e.id);
-deckPos = 0; paintDeck(); $("deck").hidden = false; document.body.style.overflow = "hidden";
+// 暗記カードの並び順。最初は優先順位の高い順（同じ優先順位の中は番号順）
+const DECK_SORTS = { prio: { label: "優先", dirs: [["desc", "↓", "高い順"]] }, ...SORTS };
+let [deckKey, deckDir] = (localStorage.getItem("deckSort") || "").split("-");
+if (!Object.hasOwn(DECK_SORTS, deckKey) || !DECK_SORTS[deckKey].dirs.some(([d]) => d === deckDir)) [deckKey, deckDir] = ["prio", "desc"];
+function startDeck() { // 並べ直して1枚目から始める
+let cards = entries.filter((e) => e.category === "Friends Cafe"); // 読み込み時は新しい順
+if (deckKey === "prio") cards.sort((a, b) => (b.priority ?? 5) - (a.priority ?? 5) || noOf(a) - noOf(b));
+else if (deckKey === "title") cards = sortByTitle(cards, deckDir);
+else if (deckDir === "asc") cards.reverse();
+deckIds = cards.map((e) => e.id); deckPos = 0;
+paintSort("deckSort", DECK_SORTS, deckKey, deckDir); paintDeck();
+}
+$("deckBtn").addEventListener("click", () => { startDeck(); $("deck").hidden = false; document.body.style.overflow = "hidden"; });
+$("deckSort").addEventListener("click", (e) => {
+const next = nextSort(e, DECK_SORTS, deckKey, deckDir); if (!next) return;
+[deckKey, deckDir] = next;
+localStorage.setItem("deckSort", next.join("-")); startDeck();
+$("deckSort").querySelector(`[data-sort="${deckKey}"]`).focus();
 });
 $("deckSel").addEventListener("change", () => { deckPos = deckIds.indexOf($("deckSel").value); paintDeck(); });
 $("deckClose").addEventListener("click", closeDeck);
