@@ -394,7 +394,7 @@ ${e.source_url ? `<a href="${esc(e.source_url)}" target="_blank" rel="noopener">
 <div class="actions">
 ${pendingDelete === e.id
 ? `<span class="confirm">本当に削除しますか？</span><button class="ghost" data-act="del-yes" style="color:var(--danger)">削除する</button><button class="ghost" data-act="del-no">やめる</button>`
-: `<button class="ghost" data-act="fav">${e.is_favorite ? "★ 解除" : "☆ お気に入り"}</button><button class="ghost" data-act="edit">編集</button>`}
+: `<button class="ghost" data-act="fav">${e.is_favorite ? "★ 解除" : "☆ お気に入り"}</button><button class="ghost" data-act="copy">コピー</button><button class="ghost" data-act="edit">編集</button>`}
 </div>
 </article>`).join("")}
 </section>`).join("");
@@ -418,6 +418,7 @@ const id = card.dataset.id, entry = entries.find((x) => x.id === id);
 if (ev.target.closest("[data-toggle]") && !ev.target.closest("a")) { ev.target.closest("[data-toggle]").classList.toggle("clamp"); return; }
 const act = ev.target.closest("[data-act]")?.dataset.act; if (!act) return;
 if (act === "edit") openEditor(entry);
+if (act === "copy") openCopy(entry);
 if (act === "del") { pendingDelete = id; render(); }
 if (act === "del-no") { pendingDelete = null; render(); }
 if (act === "del-yes") {
@@ -481,6 +482,19 @@ $("editor").showModal();
 if (!e) $("fTitle").focus();
 }
 $("newBtn").addEventListener("click", () => openEditor(null));
+// コピー：内容を写した新規の入力画面を開く。「保存」を押すまでは何も増えない。日付は今日、お気に入りは外す
+function openCopy(e) {
+openEditor(null, { fCat: e.category, fTitle: copyTitle(e), fContent: e.content, fTags: e.tags.join(" "), fUrl: e.source_url });
+$("editorTitle").textContent = "コピーして新しく記録";
+$("fContent").focus();
+}
+// 「○○ No.12」のような番号つきのタイトルは、同じシリーズの最後の番号の次にする
+function copyTitle(e) {
+const m = e.title.match(/^(.*?No\.)(\d+)/);
+if (!m) return e.title.slice(0, 195) + "（コピー）";
+const last = Math.max(...entries.filter((x) => x.title.startsWith(m[1])).map((x) => Number(x.title.slice(m[1].length).match(/^\d+/)?.[0] ?? 0)));
+return m[1] + String(last + 1).padStart(m[2].length, "0") + e.title.slice(m[0].length);
+}
 function showPreview(on) {
 if (on) $("fPreview").innerHTML = $("fContent").value.trim() ? md($("fContent").value) : `<p style="color:var(--muted)">まだ内容がありません。</p>`;
 $("fPreview").hidden = !on; $("fContent").hidden = on;
