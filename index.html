@@ -101,10 +101,13 @@ label { display: grid; gap: 4px; font-size: .8rem; color: var(--muted); }
 .md hr { border: none; border-top: 1px solid var(--line); margin: .8em 0; }
 .md blockquote { border-left: 3px solid var(--line); padding-left: .8em; color: var(--muted); }
 .md code { background: var(--accent-soft); border-radius: 4px; padding: 0 4px; font-size: .9em; }
-.md pre { background: var(--accent-soft); border-radius: 8px; padding: 8px 10px; overflow-x: auto; }
+.md pre { background: var(--accent-soft); border-radius: 8px; padding: 8px 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .md pre code { background: none; padding: 0; }
-.md table { border-collapse: collapse; display: block; overflow-x: auto; }
-.md th, .md td { border: 1px solid var(--line); padding: 4px 8px; }
+.md table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+.md th, .md td { border: 1px solid var(--line); padding: 4px 6px; overflow-wrap: anywhere; vertical-align: top; }
+/* 横スクロールさせない：カードや本文が中身に合わせて画面より広がらないようにする */
+html, body { overflow-x: clip; }
+.entry > *, .md, #rBody { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .md img { max-width: 100%; }
 .meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: .78rem; color: var(--muted); }
 .cat { background: var(--accent-soft); color: var(--accent); border-radius: 4px; padding: 1px 8px; font-weight: 500; }
@@ -181,10 +184,10 @@ dialog form { padding: 18px; display: grid; gap: 12px; }
 <header class="top">
 <h1>YOHAKU Log<small>DAILY LEARNINGS</small></h1>
 <div class="row">
+<button id="randomBtn" type="button">偶然の1件</button>
 <button id="deckBtn" type="button" hidden>暗記カード</button>
 <button id="bmBtn" type="button" title="Webページから保存するボタンを設定">保存ボタン</button>
 <button id="colorBtn" type="button">色</button>
-<button id="randomBtn" type="button">偶然の1件</button>
 <button class="primary" id="newBtn" type="button">＋ 記録する</button>
 <button class="ghost" id="logoutBtn" type="button" title="ログアウト">ログアウト</button>
 </div>
