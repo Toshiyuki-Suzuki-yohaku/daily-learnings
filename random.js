@@ -34,6 +34,7 @@ function paintLines(text) {
 function paint() {
   const e = pick();
   asking(false);
+  $("rTagClear").hidden = !wanted();
   $("rDel").hidden = !e;
   $("rJump").hidden = !e;
   const count = pool().length;
@@ -43,20 +44,32 @@ function paint() {
   $("rMeta").innerHTML = `<span class="date">登録日 ${e.learned_on.replaceAll("-", "/")}</span><span class="cat">${esc(e.category)}</span>${e.tags.map((t) => `<span class="tag">#${esc(t)}</span>`).join("")}`;
   $("rTitle").textContent = e.title;
   if (e.category === "Friends Cafe") paintLines(e.content || "");
-  else $("rBody").innerHTML = md(e.content || "");
+  else {
+    const text = e.content || "";
+    $("rBody").innerHTML = md(clip(text, 3000)) + (text.length > 3000 ? `<button type="button" id="rMore">全文を表示（約${text.length.toLocaleString()}字）</button>` : "");
+  }
   $("rUrl").innerHTML = e.source_url ? linkify(e.source_url) : "";
 }
 
-$("rTag").addEventListener("change", () => {
-  try { localStorage.setItem(TAG_KEY, $("rTag").value.trim()); } catch {}
+$("rTagClear").addEventListener("click", () => { $("rTag").value = ""; applyTag(); });
+// 入力中の指定。変わったときだけ絞り直す
+let applied = wanted();
+function applyTag() {
+  try { localStorage.setItem(TAG_KEY, wanted() ? $("rTag").value.trim() : ""); } catch {}
+  if (wanted() === applied) return;
+  applied = wanted();
   bag = [];
   paint();
-});
+}
+// 空欄にしたら、確定の操作を待たずにすぐ全件へ戻す（iPhoneでは change が届かないことがある）
+for (const type of ["input", "search", "keyup"]) $("rTag").addEventListener(type, () => { if (!wanted()) applyTag(); });
+for (const type of ["change", "blur"]) $("rTag").addEventListener(type, applyTag);
 // Enterで画面が閉じないようにして、入力を確定する
 $("rTag").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); $("rTag").blur(); } });
 $("randomBtn").addEventListener("click", () => {
   $("rTags").innerHTML = [...new Set(entries.flatMap((e) => e.tags))].sort().map((t) => `<option value="${esc(t)}">`).join(""); paint(); $("randomDlg").showModal(); $("randomDlg").scrollTop = 0; });
 $("rBody").addEventListener("click", (ev) => {
+  if (ev.target.closest("#rMore")) { $("rBody").innerHTML = md(entries.find((e) => e.id === last)?.content || ""); return; }
   const lines = [...$("rBody").querySelectorAll(".line")];
   const b = ev.target.closest(".line");
   if (b) setLine(b, !b.classList.contains("on"));
@@ -74,9 +87,11 @@ $("rJump").addEventListener("click", () => {
   render();
   const card = [...document.querySelectorAll("#list .entry")].find((c) => c.dataset.id === String(id));
   if (!card) return;
-  card.querySelector(".body")?.classList.remove("clamp");
-  const head = document.querySelector(".stickyTop");
-  const offset = getComputedStyle(head).position === "sticky" ? head.offsetHeight : 0;
+  const body = card.querySelector(".body");
+  body?.classList.remove("clamp");
+  showFull(body);
+  const top = document.querySelector(".stickyTop");
+  const offset = getComputedStyle(top).position === "sticky" ? top.offsetHeight : 0;
   window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - offset - 10 });
   card.classList.add("found");
   setTimeout(() => card.classList.remove("found"), 2500);
