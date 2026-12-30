@@ -66,6 +66,7 @@ label { display: grid; gap: 4px; font-size: .8rem; color: var(--muted); }
 #randomDlg { max-height: 80vh; overflow-y: auto; }
 #rBody { line-height: 1.7; overflow-wrap: anywhere; }
 #rConfirm[hidden] { display: none; }
+.rLines { display: grid; gap: 8px; }
 .entry.found { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); }
 #rUrl a { color: var(--accent); }
 #colorDlg::backdrop { background: rgba(0,0,0,.15); }
@@ -238,13 +239,16 @@ dialog form { padding: 18px; display: grid; gap: 12px; }
 
 <dialog id="randomDlg">
 <form method="dialog">
+<label>ハッシュタグで絞る（空欄はすべて）<input id="rTag" type="search" list="rTags" placeholder="例: 世界標準の経営理論" enterkeyhint="done"></label>
+<datalist id="rTags"></datalist>
+<div class="meta" id="rCount"></div>
 <div class="meta" id="rMeta"></div>
 <h2 id="rTitle" style="margin:0;font:700 1.1rem var(--display);overflow-wrap:anywhere"></h2>
 <div class="md" id="rBody"></div>
 <div id="rUrl" style="overflow-wrap:anywhere"></div>
 <div class="row" id="rConfirm" hidden><span class="confirm">この記録を削除しますか？元に戻せません。</span><button type="button" id="rDelYes" style="color:var(--danger)">削除する</button><button type="button" id="rDelNo">やめる</button></div>
 <div class="msg" id="rMsg"></div>
-<div class="row" style="justify-content:flex-end"><button type="button" id="rDel" style="color:var(--danger);margin-right:auto">削除</button><button type="button" id="rJump">元のカードへ</button><button type="button" id="rNext">もう1件</button><button class="primary" value="close">閉じる</button></div>
+<div class="row" style="justify-content:flex-end"><button type="button" id="rDel" style="color:var(--danger);margin-right:auto">削除</button><button type="button" id="rJump">元のカードへ</button><button type="button" id="rNext">もう1件</button><button class="primary" value="close" autofocus>閉じる</button></div>
 </form>
 </dialog>
 
@@ -705,6 +709,6 @@ route();
 </script>
 <script src="colors.js?v=2"></script>
 <script src="theme.js?v=2"></script>
-<script src="random.js?v=2"></script>
+<script src="random.js?v=3"></script>
 </body>
 </html>
