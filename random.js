@@ -20,6 +20,7 @@ function paint() {
   const e = pick();
   asking(false);
   $("rDel").hidden = !e;
+  $("rJump").hidden = !e;
   $("rNext").hidden = entries.length < 2;
   if (!e) { $("rMeta").innerHTML = ""; $("rTitle").textContent = "まだ記録がありません"; $("rBody").innerHTML = ""; $("rUrl").innerHTML = ""; return; }
   $("rMeta").innerHTML = `<span class="date">登録日 ${e.learned_on.replaceAll("-", "/")}</span><span class="cat">${esc(e.category)}</span>${e.tags.map((t) => `<span class="tag">#${esc(t)}</span>`).join("")}`;
@@ -30,6 +31,22 @@ function paint() {
 
 $("randomBtn").addEventListener("click", () => { paint(); $("randomDlg").showModal(); $("randomDlg").scrollTop = 0; });
 $("rNext").addEventListener("click", () => { paint(); $("randomDlg").scrollTop = 0; });
+// 絞り込みを解除して一覧のカードへ移り、本文を開いて枠で示す
+$("rJump").addEventListener("click", () => {
+  const id = last;
+  $("randomDlg").close();
+  activeCat = "すべて"; favOnly = false; $("search").value = "";
+  $("favFilter").setAttribute("aria-pressed", "false");
+  render();
+  const card = [...document.querySelectorAll("#list .entry")].find((c) => c.dataset.id === String(id));
+  if (!card) return;
+  card.querySelector(".body")?.classList.remove("clamp");
+  const head = document.querySelector(".stickyTop");
+  const offset = getComputedStyle(head).position === "sticky" ? head.offsetHeight : 0;
+  window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - offset - 10 });
+  card.classList.add("found");
+  setTimeout(() => card.classList.remove("found"), 2500);
+});
 $("rDel").addEventListener("click", () => asking(true));
 $("rDelNo").addEventListener("click", () => asking(false));
 $("rDelYes").addEventListener("click", async () => {
