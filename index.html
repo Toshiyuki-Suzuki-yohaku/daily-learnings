@@ -15,14 +15,14 @@
 /* Layout: one narrow reading column; sticky composer bar on top, entries grouped by day like a notebook */
 :root {
 --bg: #f6f7f4; --surface: #ffffff; --fg: #1d2321; --muted: #6a736f; --line: #e2e6e1;
---accent: #2f6f5e; --accent-soft: #e3efe9; --danger: #b3412e; --star: #c58a12;
+--accent: #005B98; --accent-soft: #e0eef8; --danger: #b3412e; --star: #c58a12;
 --display: "Zen Kaku Gothic New", "Hiragino Sans", system-ui, sans-serif;
 --body: "M PLUS 1p", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
 color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root {
 --bg: #14171a; --surface: #1c2024; --fg: #e7ebe8; --muted: #9aa4a0; --line: #2c3236;
---accent: #6fc2a6; --accent-soft: #1f3530; --danger: #ef8a76; --star: #f0b94a; color-scheme: dark; } }
+--accent: #6db8ea; --accent-soft: #16303f; --danger: #ef8a76; --star: #f0b94a; color-scheme: dark; } }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
@@ -32,7 +32,7 @@ padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)
 }
 .wrap { max-width: 720px; margin: 0 auto; }
 header.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 18px 10px; }
-h1 { font: 700 1.5rem/1.2 var(--display); margin: 0; letter-spacing: .02em; }
+h1 { font: 700 1.5rem/1.2 var(--display); margin: 0; letter-spacing: .02em; white-space: nowrap; }
 h1 small { display: block; font: 400 .72rem var(--body); color: var(--muted); letter-spacing: .08em; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 14px; }
