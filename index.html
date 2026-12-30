@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="学びログ">
+<meta name="apple-mobile-web-app-title" content="YOHAKU Log">
 <meta name="theme-color" content="#f6f7f4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14171a" media="(prefers-color-scheme: dark)">
-<title>学びログ</title>
+<title>YOHAKU Log</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@700&display=swap">
 <style>
@@ -137,7 +137,7 @@ dialog form { padding: 18px; display: grid; gap: 12px; }
 <div class="wrap">
 
 <section id="authView" class="auth" hidden>
-<h1 style="margin-bottom:6px">学びログ<small>DAILY LEARNINGS</small></h1>
+<h1 style="margin-bottom:6px">YOHAKU Log<small>DAILY LEARNINGS</small></h1>
 <p style="color:var(--muted);font-size:.9rem">iPhoneとPCで同じアカウントにログインすると、記録が同期されます。</p>
 <form id="authForm" class="panel stack">
 <label>メールアドレス<input id="authEmail" type="email" autocomplete="email" required></label>
@@ -152,7 +152,7 @@ dialog form { padding: 18px; display: grid; gap: 12px; }
 
 <section id="appView" hidden>
 <header class="top">
-<h1>学びログ<small>DAILY LEARNINGS</small></h1>
+<h1>YOHAKU Log<small>DAILY LEARNINGS</small></h1>
 <div class="row">
 <button id="deckBtn" type="button" hidden>暗記カード</button>
 <button id="bmBtn" type="button" title="Webページから保存するボタンを設定">保存ボタン</button>
@@ -211,10 +211,10 @@ dialog form { padding: 18px; display: grid; gap: 12px; }
 <form method="dialog">
 <h2 style="margin:0;font:700 1.1rem var(--display)">Webページから保存するボタン</h2>
 <p style="margin:0">下のボタンをブラウザのブックマークバーへドラッグしてください。</p>
-<p style="margin:0"><a class="bm" id="bmLink" href="#">学びログに保存</a></p>
+<p style="margin:0"><a class="bm" id="bmLink" href="#">YOHAKU Logに保存</a></p>
 <ol>
 <li>noteやWebページで、残したい部分を選択します（選択しなければ本文全体が入ります）。</li>
-<li>ブックマークの「学びログに保存」を押すと、入力画面が開きます（戻るボタンで元のページに戻れます）。</li>
+<li>ブックマークの「YOHAKU Logに保存」を押すと、入力画面が開きます（戻るボタンで元のページに戻れます）。</li>
 <li>カテゴリやタグを確かめて「保存」を押します。</li>
 </ol>
 <p style="margin:0;color:var(--muted);font-size:.85rem">iPhoneやドラッグできない場合：「コードをコピー」を押し、何かのページをブックマークに追加してから、そのブックマークを編集してアドレス欄をコードに置き換えます。使うときは、noteなどのページを開いた状態でブックマーク一覧から選んでください（アドレス欄に貼り付けたり、空白のタブで押したりすると実行できません）。</p>
@@ -226,7 +226,7 @@ dialog form { padding: 18px; display: grid; gap: 12px; }
 <li>アクション「URLを開く」を追加し、中身を「JavaScriptの結果」にします。</li>
 <li>最初に出る「〜を受け取る」の「どこからも」をタップして「共有シート」を選びます（画面上部の名前 →「詳細」→「共有シートに表示」でも同じです）。</li>
 </ol>
-<p style="margin:0;color:var(--muted);font-size:.85rem">名前を「学びログに追加」などにしておくと、Safariの共有メニューに出てきます。Safariで開いたページでだけ動きます（noteアプリの記事は「ブラウザで開く」でSafariに移してから共有してください）。文章を選択してから共有すると、その文章が内容に入ります。初回はスクリプトの実行を許可してください。</p>
+<p style="margin:0;color:var(--muted);font-size:.85rem">名前を「YOHAKU Logに追加」などにしておくと、Safariの共有メニューに出てきます。Safariで開いたページでだけ動きます（noteアプリの記事は「ブラウザで開く」でSafariに移してから共有してください）。文章を選択してから共有すると、その文章が内容に入ります。初回はスクリプトの実行を許可してください。</p>
 <div class="row"><button type="button" id="scCopy">コードをコピー</button><span class="msg ok" id="scMsg"></span></div>
 <div class="row" style="justify-content:flex-end"><button class="primary" value="close">閉じる</button></div>
 </form>
