@@ -51,14 +51,19 @@ function paint() {
   $("rUrl").innerHTML = e.source_url ? linkify(e.source_url) : "";
 }
 
-$("rTagClear").addEventListener("click", () => { $("rTag").value = ""; $("rTag").dispatchEvent(new Event("change")); });
-// 検索欄の×で消したときも、すぐに全件へ戻す
-$("rTag").addEventListener("input", () => { if (!$("rTag").value && !$("rTagClear").hidden) $("rTag").dispatchEvent(new Event("change")); });
-$("rTag").addEventListener("change", () => {
-  try { localStorage.setItem(TAG_KEY, $("rTag").value.trim()); } catch {}
+$("rTagClear").addEventListener("click", () => { $("rTag").value = ""; applyTag(); });
+// 入力中の指定。変わったときだけ絞り直す
+let applied = wanted();
+function applyTag() {
+  try { localStorage.setItem(TAG_KEY, wanted() ? $("rTag").value.trim() : ""); } catch {}
+  if (wanted() === applied) return;
+  applied = wanted();
   bag = [];
   paint();
-});
+}
+// 空欄にしたら、確定の操作を待たずにすぐ全件へ戻す（iPhoneでは change が届かないことがある）
+for (const type of ["input", "search", "keyup"]) $("rTag").addEventListener(type, () => { if (!wanted()) applyTag(); });
+for (const type of ["change", "blur"]) $("rTag").addEventListener(type, applyTag);
 // Enterで画面が閉じないようにして、入力を確定する
 $("rTag").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); $("rTag").blur(); } });
 $("randomBtn").addEventListener("click", () => {
