@@ -1,0 +1,24 @@
+:root { --bg: #f5f5f2; --surface: #fff; --fg: #1d1d1b; --muted: #6b6b66; --line: #dcdcd6; --accent: #005CAF; --danger: #b3412e; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --bg: #161616; --surface: #222; --fg: #eee; --muted: #a0a09a; --line: #3a3a38; --accent: #6db8ea; --danger: #ef8a76; color-scheme: dark; } }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 12px; width: 380px; background: var(--bg); color: var(--fg); font: 14px/1.5 -apple-system, "Hiragino Sans", sans-serif; }
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+h1 { font-size: 1.05rem; margin: 0; } h1 small { font-weight: 400; color: var(--muted); margin-left: 4px; }
+form { display: grid; gap: 8px; }
+label { display: grid; gap: 3px; font-size: .78rem; color: var(--muted); }
+input, textarea { width: 100%; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; font-size: 16px; }
+textarea { height: 180px; resize: vertical; font-size: 13px; line-height: 1.6; }
+button { font: inherit; border: 1px solid var(--line); background: var(--surface); color: inherit; border-radius: 8px; padding: 7px 14px; cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+button.ghost { border-color: transparent; background: transparent; color: var(--muted); padding: 4px 6px; font-size: .8rem; }
+button:disabled { opacity: .5; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.row { display: flex; justify-content: flex-end; gap: 8px; }
+.note { margin: 0; font-size: .8rem; color: var(--muted); }
+.count { float: right; }
+.msg { min-height: 1.2em; margin: 8px 0 0; font-size: .85rem; }
+.msg.err { color: var(--danger); } .msg.ok { color: var(--accent); font-weight: 700; }
+.warn { border: 1px solid var(--danger); color: var(--danger); border-radius: 8px; padding: 6px 9px; font-size: .8rem; }
+/* iPhone・iPad では画面いっぱいのシートで開くので、幅を固定しない */
+@media (hover: none) { body { width: auto; padding: 16px; } .grid2 { grid-template-columns: 1fr; } textarea { height: 40vh; } }

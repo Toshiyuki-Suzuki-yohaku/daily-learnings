@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YOHAKU Logに保存</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header><h1>YOHAKU Log<small>に保存</small></h1><button type="button" id="logout" class="ghost" hidden>ログアウト</button></header>
+
+<form id="login" hidden>
+<p class="note">YOHAKU Logと同じメールアドレスとパスワードでログインしてください（最初の1回だけ）。</p>
+<label>メールアドレス<input id="email" type="email" autocomplete="email" required></label>
+<label>パスワード<input id="pass" type="password" autocomplete="current-password" required></label>
+<button class="primary" type="submit">ログイン</button>
+</form>
+
+<form id="entry" hidden>
+<div class="warn" id="dup" hidden></div>
+<label>タイトル<input id="title" required maxlength="200"></label>
+<div class="grid2">
+<label>カテゴリ<input id="cat" placeholder="例: note"></label>
+<label>タグ（スペース区切り）<input id="tags" placeholder="農業 まとめ"></label>
+</div>
+<label>内容 <span class="count" id="count"></span><textarea id="content"></textarea></label>
+<label>参考URL<input id="url" type="url"></label>
+<div class="row"><button type="button" id="reload">読み直す</button><button class="primary" type="submit" id="save">保存</button></div>
+</form>
+
+<p class="msg" id="msg" role="status"></p>
+<script src="config.js"></script>
+<script src="extract.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>
