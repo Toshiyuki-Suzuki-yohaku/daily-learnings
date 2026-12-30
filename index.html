@@ -63,12 +63,14 @@ label { display: grid; gap: 4px; font-size: .8rem; color: var(--muted); }
 @media (max-height: 500px) { .stickyTop { position: static; } }
 /* 色の設定 */
 #colorDlg { width: min(420px, calc(100vw - 24px)); margin-bottom: 12px; }
-#randomDlg { max-height: 80vh; overflow-y: auto; }
+#randomDlg { max-height: 80vh; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y; }
+#randomDlg form > * { min-width: 0; max-width: 100%; }
 /* 削除・元のカードへ・もう1件・閉じる は上に置き、読み進めても上に残す */
-#randomDlg .rBar { position: sticky; top: -18px; z-index: 1; margin: -18px -18px 0; padding: 18px 18px 10px; background: var(--surface); border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
+#randomDlg .rBar { position: sticky; top: -18px; z-index: 1; max-width: none; margin: -18px -18px 0; padding: 14px 14px 10px; background: var(--surface); border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
 #randomDlg .rBar .msg:empty { display: none; }
-#randomDlg .rBar > .row:first-child { flex-wrap: nowrap; gap: 6px; }
-#randomDlg .rBar > .row:first-child button { padding: 6px 10px; font-size: .85rem; white-space: nowrap; }
+#randomDlg .rBar > * { min-width: 0; }
+#randomDlg .rBar > .row:first-child { gap: 6px; }
+#randomDlg .rBar > .row:first-child button { padding: 6px 9px; font-size: .82rem; white-space: nowrap; flex: none; }
 #rBody { line-height: 1.7; overflow-wrap: anywhere; }
 #rConfirm[hidden] { display: none; }
 .rLines { display: grid; gap: 8px; }
