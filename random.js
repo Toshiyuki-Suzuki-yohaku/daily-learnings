@@ -2,6 +2,8 @@
 (() => {
 let bag = [], last = null;
 
+function asking(on) { $("rConfirm").hidden = !on; $("rMsg").textContent = ""; }
+
 function pick() {
   bag = bag.filter((id) => entries.some((e) => e.id === id));
   if (!bag.length) {
@@ -16,6 +18,8 @@ function pick() {
 
 function paint() {
   const e = pick();
+  asking(false);
+  $("rDel").hidden = !e;
   $("rNext").hidden = entries.length < 2;
   if (!e) { $("rMeta").innerHTML = ""; $("rTitle").textContent = "まだ記録がありません"; $("rBody").innerHTML = ""; $("rUrl").innerHTML = ""; return; }
   $("rMeta").innerHTML = `<span class="date">登録日 ${e.learned_on.replaceAll("-", "/")}</span><span class="cat">${esc(e.category)}</span>${e.tags.map((t) => `<span class="tag">#${esc(t)}</span>`).join("")}`;
@@ -26,4 +30,18 @@ function paint() {
 
 $("randomBtn").addEventListener("click", () => { paint(); $("randomDlg").showModal(); $("randomDlg").scrollTop = 0; });
 $("rNext").addEventListener("click", () => { paint(); $("randomDlg").scrollTop = 0; });
+$("rDel").addEventListener("click", () => asking(true));
+$("rDelNo").addEventListener("click", () => asking(false));
+$("rDelYes").addEventListener("click", async () => {
+  const id = last;
+  $("rDelYes").disabled = true;
+  // 実際に消えた行が返ってきたときだけ、削除できたとみなす
+  const { data, error } = await sb.from("learnings").delete().eq("id", id).select("id");
+  $("rDelYes").disabled = false;
+  if (error || !data?.length) { $("rMsg").textContent = "削除できませんでした。通信状況を確認してください。"; return; }
+  entries = entries.filter((e) => e.id !== id);
+  render();
+  paint();
+  $("rMsg").textContent = "削除しました。";
+});
 })();

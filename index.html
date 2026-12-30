@@ -65,6 +65,7 @@ label { display: grid; gap: 4px; font-size: .8rem; color: var(--muted); }
 #colorDlg { width: min(420px, calc(100vw - 24px)); margin-bottom: 12px; }
 #randomDlg { max-height: 80vh; overflow-y: auto; }
 #rBody { line-height: 1.7; overflow-wrap: anywhere; }
+#rConfirm[hidden] { display: none; }
 #rUrl a { color: var(--accent); }
 #colorDlg::backdrop { background: rgba(0,0,0,.15); }
 #colorDlg input[type="range"] { padding: 0; border: none; background: transparent; height: 32px; accent-color: var(--accent); }
@@ -240,7 +241,9 @@ dialog form { padding: 18px; display: grid; gap: 12px; }
 <h2 id="rTitle" style="margin:0;font:700 1.1rem var(--display);overflow-wrap:anywhere"></h2>
 <div class="md" id="rBody"></div>
 <div id="rUrl" style="overflow-wrap:anywhere"></div>
-<div class="row" style="justify-content:flex-end"><button type="button" id="rNext">もう1件</button><button class="primary" value="close">閉じる</button></div>
+<div class="row" id="rConfirm" hidden><span class="confirm">この記録を削除しますか？元に戻せません。</span><button type="button" id="rDelYes" style="color:var(--danger)">削除する</button><button type="button" id="rDelNo">やめる</button></div>
+<div class="msg" id="rMsg"></div>
+<div class="row" style="justify-content:flex-end"><button type="button" id="rDel" style="color:var(--danger);margin-right:auto">削除</button><button type="button" id="rNext">もう1件</button><button class="primary" value="close">閉じる</button></div>
 </form>
 </dialog>
 
