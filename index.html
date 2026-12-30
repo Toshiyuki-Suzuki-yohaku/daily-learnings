@@ -49,7 +49,27 @@ label { display: grid; gap: 4px; font-size: .8rem; color: var(--muted); }
 .row > .grow { flex: 1 1 160px; min-width: 0; }
 .stats { display: flex; gap: 18px; color: var(--muted); font-size: .8rem; padding-block: 4px 12px; font-variant-numeric: tabular-nums; }
 .stats b { color: var(--fg); font-size: 1rem; }
-.toolbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 10px; display: grid; gap: 8px; }
+.stickyTop { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.stickyTop::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: env(safe-area-inset-top, 0px); background: var(--bg); }
+.toolbar { padding-block: 6px 10px; display: grid; gap: 8px; }
+@media (max-width: 480px) {
+.stickyTop header.top { padding-block: 8px 6px; gap: 8px; }
+.stickyTop h1 { font-size: 1.2rem; }
+.stickyTop header .row { gap: 4px; justify-content: flex-end; }
+.stickyTop header button { padding: 5px 8px; font-size: .8rem; }
+.stickyTop .stats { gap: 10px; padding-block: 2px 4px; }
+.stickyTop input[type="search"] { padding: 6px 10px; }
+}
+@media (max-height: 500px) { .stickyTop { position: static; } }
+/* 色の設定 */
+#colorDlg { width: min(420px, calc(100vw - 24px)); margin-bottom: 12px; }
+#colorDlg::backdrop { background: rgba(0,0,0,.15); }
+#colorDlg input[type="range"] { padding: 0; border: none; background: transparent; height: 32px; accent-color: var(--accent); }
+.rgb { display: grid; grid-template-columns: 1.2em 1fr 2.4em; gap: 8px; align-items: center; font-variant-numeric: tabular-nums; }
+.swatch { height: 44px; border-radius: 8px; border: 1px solid var(--line); }
+#colorDlg dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; }
+#colorDlg dt { color: var(--muted); font-size: .8rem; }
+#colorDlg dd { margin: 0; }
 .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
 .chip { flex: none; border-radius: 999px; padding: 4px 12px; font-size: .82rem; border: 1px solid var(--line); background: var(--surface); }
 .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
@@ -151,11 +171,13 @@ dialog form { padding: 18px; display: grid; gap: 12px; }
 </section>
 
 <section id="appView" hidden>
+<div class="stickyTop">
 <header class="top">
 <h1>YOHAKU Log<small>DAILY LEARNINGS</small></h1>
 <div class="row">
 <button id="deckBtn" type="button" hidden>暗記カード</button>
 <button id="bmBtn" type="button" title="Webページから保存するボタンを設定">保存ボタン</button>
+<button id="colorBtn" type="button">色</button>
 <button class="primary" id="newBtn" type="button">＋ 記録する</button>
 <button class="ghost" id="logoutBtn" type="button" title="ログアウト">ログアウト</button>
 </div>
@@ -170,6 +192,7 @@ dialog form { padding: 18px; display: grid; gap: 12px; }
 <button id="favFilter" type="button" aria-pressed="false" class="chip">★ お気に入り</button>
 </div>
 <div class="chips" id="catChips"></div>
+</div>
 </div>
 <div id="list"></div>
 </section>
@@ -204,6 +227,24 @@ dialog form { padding: 18px; display: grid; gap: 12px; }
 <button type="button" id="cancelBtn">キャンセル</button>
 <button class="primary" type="submit" id="saveBtn">保存</button>
 </div>
+</form>
+</dialog>
+
+<dialog id="colorDlg">
+<form method="dialog">
+<h2 style="margin:0;font:700 1.1rem var(--display)">色を変える</h2>
+<div class="swatch" id="cSwatch"></div>
+<label class="rgb" style="color:var(--fg)">R<input type="range" id="cR" min="0" max="255" step="1" aria-label="赤"><output id="vR"></output></label>
+<label class="rgb" style="color:var(--fg)">G<input type="range" id="cG" min="0" max="255" step="1" aria-label="緑"><output id="vG"></output></label>
+<label class="rgb" style="color:var(--fg)">B<input type="range" id="cB" min="0" max="255" step="1" aria-label="青"><output id="vB"></output></label>
+<dl>
+<dt>HEX</dt><dd id="cHex"></dd>
+<dt>和名</dt><dd id="cJa"></dd>
+<dt>西洋名</dt><dd id="cEn"></dd>
+</dl>
+<div class="msg" id="cWarn"></div>
+<p style="margin:0;color:var(--muted);font-size:.75rem">選んだ色はこの端末にだけ保存されます。暗い画面では、読めるように明るくして表示します。</p>
+<div class="row" style="justify-content:flex-end"><button type="button" id="cReset">元の色に戻す</button><button class="primary" value="close">閉じる</button></div>
 </form>
 </dialog>
 
@@ -644,5 +685,7 @@ if (ev.key === "Escape") closeDeck();
 
 route();
 </script>
+<script src="colors.js"></script>
+<script src="theme.js"></script>
 </body>
 </html>
