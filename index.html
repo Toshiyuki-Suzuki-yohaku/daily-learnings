@@ -255,6 +255,7 @@ dialog form { padding: 18px; display: grid; gap: 12px; }
 <div class="msg" id="rMsg"></div>
 </div>
 <label>ハッシュタグで絞る（空欄はすべて）<input id="rTag" type="search" list="rTags" placeholder="例: 世界標準の経営理論" enterkeyhint="done"></label>
+<button type="button" id="rTagClear" hidden>タグの絞り込みを解除</button>
 <datalist id="rTags"></datalist>
 <div class="meta" id="rCount"></div>
 <div class="meta" id="rMeta"></div>
@@ -374,6 +375,14 @@ const t = document.createElement("template"); t.innerHTML = html;
 t.content.querySelectorAll("a").forEach((a) => { a.target = "_blank"; a.rel = "noopener"; });
 return t.innerHTML;
 }
+// 長い記録（会話の全文など）は先頭だけを描き、開いたときに全文を描く（全件を丸ごと描くと画面が固まる）
+const PREVIEW = 1500;
+const clip = (text, n = PREVIEW) => (text.length > n ? text.slice(0, n) + "…" : text);
+function showFull(body) {
+if (!body || !body.hasAttribute("data-more")) return;
+const e = entries.find((x) => x.id === body.closest(".entry").dataset.id); if (!e) return;
+body.removeAttribute("data-more"); body.innerHTML = md(e.content);
+}
 const WD = ["日", "月", "火", "水", "木", "金", "土"];
 const fmtDay = (d) => { const t = new Date(d + "T00:00:00"); return `${t.getMonth() + 1}月${t.getDate()}日（${WD[t.getDay()]}）`; };
 
@@ -474,7 +483,7 @@ ${items.map((e) => `
 <button type="button" class="trash" data-act="del" aria-label="削除" title="削除">${TRASH}</button>
 </div>
 ${stars(e.priority ?? 5)}
-${e.content ? `<div class="body md clamp" data-toggle>${md(e.content)}</div>` : ""}
+${e.content ? `<div class="body md clamp" data-toggle${e.content.length > PREVIEW ? " data-more" : ""}>${md(clip(e.content))}</div>` : ""}
 <div class="meta"><span class="date">登録日 ${e.learned_on.replaceAll("-", "/")}</span><span class="cat">${esc(e.category)}</span>${e.tags.map((t) => `<span class="tag">#${esc(t)}</span>`).join("")}
 ${e.source_url ? `<a href="${esc(e.source_url)}" target="_blank" rel="noopener">参考リンク</a>` : ""}</div>
 <div class="actions">
@@ -500,7 +509,7 @@ $("catChips").addEventListener("click", (e) => { const b = e.target.closest("[da
 $("list").addEventListener("click", async (ev) => {
 const card = ev.target.closest(".entry"); if (!card) return;
 const id = card.dataset.id, entry = entries.find((x) => x.id === id);
-if (ev.target.closest("[data-toggle]") && !ev.target.closest("a")) { ev.target.closest("[data-toggle]").classList.toggle("clamp"); return; }
+if (ev.target.closest("[data-toggle]") && !ev.target.closest("a")) { const body = ev.target.closest("[data-toggle]"); body.classList.toggle("clamp"); if (!body.classList.contains("clamp")) showFull(body); return; }
 const act = ev.target.closest("[data-act]")?.dataset.act; if (!act) return;
 if (act === "edit") openEditor(entry);
 if (act === "copy") openCopy(entry);
@@ -721,6 +730,6 @@ route();
 </script>
 <script src="colors.js?v=2"></script>
 <script src="theme.js?v=2"></script>
-<script src="random.js?v=3"></script>
+<script src="random.js?v=4"></script>
 </body>
 </html>
