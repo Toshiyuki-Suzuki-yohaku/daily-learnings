@@ -64,6 +64,11 @@ label { display: grid; gap: 4px; font-size: .8rem; color: var(--muted); }
 /* 色の設定 */
 #colorDlg { width: min(420px, calc(100vw - 24px)); margin-bottom: 12px; }
 #randomDlg { max-height: 80vh; overflow-y: auto; }
+/* 削除・元のカードへ・もう1件・閉じる は上に置き、読み進めても上に残す */
+#randomDlg .rBar { position: sticky; top: -18px; z-index: 1; margin: -18px -18px 0; padding: 18px 18px 10px; background: var(--surface); border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
+#randomDlg .rBar .msg:empty { display: none; }
+#randomDlg .rBar > .row:first-child { flex-wrap: nowrap; gap: 6px; }
+#randomDlg .rBar > .row:first-child button { padding: 6px 10px; font-size: .85rem; white-space: nowrap; }
 #rBody { line-height: 1.7; overflow-wrap: anywhere; }
 #rConfirm[hidden] { display: none; }
 .rLines { display: grid; gap: 8px; }
@@ -242,6 +247,11 @@ dialog form { padding: 18px; display: grid; gap: 12px; }
 
 <dialog id="randomDlg">
 <form method="dialog">
+<div class="rBar">
+<div class="row" style="justify-content:flex-end"><button type="button" id="rDel" style="color:var(--danger);margin-right:auto">削除</button><button type="button" id="rJump">元のカードへ</button><button type="button" id="rNext">もう1件</button><button class="primary" value="close" autofocus>閉じる</button></div>
+<div class="row" id="rConfirm" hidden><span class="confirm">この記録を削除しますか？元に戻せません。</span><button type="button" id="rDelYes" style="color:var(--danger)">削除する</button><button type="button" id="rDelNo">やめる</button></div>
+<div class="msg" id="rMsg"></div>
+</div>
 <label>ハッシュタグで絞る（空欄はすべて）<input id="rTag" type="search" list="rTags" placeholder="例: 世界標準の経営理論" enterkeyhint="done"></label>
 <datalist id="rTags"></datalist>
 <div class="meta" id="rCount"></div>
@@ -249,9 +259,6 @@ dialog form { padding: 18px; display: grid; gap: 12px; }
 <h2 id="rTitle" style="margin:0;font:700 1.1rem var(--display);overflow-wrap:anywhere"></h2>
 <div class="md" id="rBody"></div>
 <div id="rUrl" style="overflow-wrap:anywhere"></div>
-<div class="row" id="rConfirm" hidden><span class="confirm">この記録を削除しますか？元に戻せません。</span><button type="button" id="rDelYes" style="color:var(--danger)">削除する</button><button type="button" id="rDelNo">やめる</button></div>
-<div class="msg" id="rMsg"></div>
-<div class="row" style="justify-content:flex-end"><button type="button" id="rDel" style="color:var(--danger);margin-right:auto">削除</button><button type="button" id="rJump">元のカードへ</button><button type="button" id="rNext">もう1件</button><button class="primary" value="close" autofocus>閉じる</button></div>
 </form>
 </dialog>
 
